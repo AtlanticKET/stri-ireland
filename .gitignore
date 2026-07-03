@@ -4,3 +4,5 @@ outputs/
 *.osrm*
 *.geocache*
 geocode_validation_sample.csv
+.DS_Store
+__pycache__/

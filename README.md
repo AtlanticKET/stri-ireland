@@ -1,34 +1,46 @@
-# STRI — Small-area Telemedicine Readiness Index for Ireland (v0.1)
+# STRI — Structural Telemedicine Readiness Index for Ireland (v0.3)
 
-ED-level (n=3,420) composite readiness index + virtual-care typology
-(**Feasible / Fragile / Inequality-deepening risk**), built to international best
-practice: DERI/Lincolnshire small-area digital-exclusion composites, ADII domain
-structure, Lam et al. telemedicine-unreadiness construct, OECD-JRC composite-indicator
-methodology, 2SVCA-style equity mapping. See `PROTOCOL.md`.
+Electoral Division-level (n=3,420) composite readiness index + virtual-care typology
+(**Feasible / Fragile / Inequality-deepening risk**) for the Republic of Ireland.
+Design lineage: DERI/Lincolnshire small-area digital-exclusion composites, ADII domain
+structure, Lam et al. telemedicine-unreadiness, OECD-JRC composite-indicator methodology,
+2SFCA/2SVCA accessibility literature. Full methods: `PROTOCOL.md` and the manuscript.
+
+## Domains (v0.3)
+1. **Connectivity** — % households broadband (T15_2_BB), % no internet (T15_2_NO)
+2. **Demographic capability** — % 75+, % one-person households, % ≤ lower-secondary education
+3. **Deprivation (affordability proxy)** — Pobal HP 2022 relative score
+4. **Service/fallback capacity** — GP spatial accessibility (2SFCA, 30 km Gaussian decay,
+   GMS register supply); replaces the v0.1 population-density proxy
+
+Need axis (held out of the composite): % bad/very bad health, % disability, % 75+.
+Fragility flags: minimum domain score < 15 or arithmetic−geometric domain-mean gap > 12.
+
+## Data provenance
+| Input | Source | Acquisition |
+|---|---|---|
+| Census 2022 SAPS (ED) | CSO | auto-download (`download_data.sh`); open |
+| Pobal HP 2022 (ED) | data.gov.ie | manual download; open (SA level requires licence) |
+| ED boundaries 2022 (generalised 20 m) | Tailte Éireann | manual GeoJSON export; open |
+| GMS GP register | HSE PCRS (PDF) | manual download; parsed to CSV in-pipeline |
+| OSM Ireland extract | Geofabrik | optional, for road-network sensitivity |
+
+No raw third-party data are redistributed in this repository; derived ED-level outputs are.
 
 ## Run
 ```bash
-pip install pandas numpy scipy geopandas libpysal esda mapclassify folium pyyaml scikit-learn openpyxl
-bash download_data.sh        # CSO SAPS auto; Pobal + boundaries: 2 manual clicks (URLs in script)
-python run_all.py            # no data present? runs on synthetic fixture (pipeline self-verifies)
+pip install -r requirements.txt
+bash download_data.sh          # + 2 manual downloads (URLs in script)
+python3 run_all.py             # index, typology, maps, REPORT.md
+python3 interpret.py           # drivers, county table, priority EDs
+python3 sensitivity_checks.py  # reproduces all manuscript sensitivity statistics
 ```
+Optional: `catchment_sensitivity.py` (15/45 km), `geocode_validation.py`,
+`travel_time_2sfca.py` (road-network 2SFCA via local OSRM; setup in file header).
 
 ## Outputs (`outputs/`)
-- `stri_ed.csv` — per-ED: 5 indicators + need measures, 4 domain scores, STRI (0-100),
-  fragility metrics (min-domain, arith-geom gap), Monte-Carlo rank CI, typology class
-- `map_stri.png`, `map_typology.png`, `map_bivariate.png` (readiness x need 3x3), `map_lisa.png`
-- `stri_interactive.html` — folium map with ED tooltips
-- `REPORT.md` — class summary, weight-sensitivity, column-resolution log (audit trail)
+`stri_ed.csv` (per-ED indicators, domain scores, STRI, need, fragility, Monte-Carlo rank
+intervals, typology), 5 maps (PNG), interactive HTML map, `REPORT.md` audit trail.
 
-## Structure
-- `config.yaml` — indicators, directions, weights, fragility thresholds, class rules (the co-design surface)
-- `src/build_indicators.py` — SAPS/Pobal parsing with candidate-list column resolution + logging
-- `src/build_index.py` — winsorise, normalise, aggregate; PCA weight variant; Dirichlet Monte Carlo
-- `src/typology.py` — tertile grid classification, fragility flags, LISA clusters
-- `src/maps.py`, `src/make_fixture.py`, `run_all.py`
-
-## Known v0.1 limits (see PROTOCOL.md §7)
-Remoteness domain = log population density (v0.2: GP 2SFCA/2SVCA with HSE GMS GP list +
-NBP amber/blue premises). No digital-skills measure exists in the Irish census — low
-education is the proxy (as in DERI). Pobal join is id-then-name with coverage reported;
-inspect `REPORT.md` after first real run.
+## Cite
+Tagged release v0.3 / Zenodo DOI: [add after minting]. Licence: MIT.
