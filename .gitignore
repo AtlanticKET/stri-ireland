@@ -1,0 +1,6 @@
+data/
+outputs/
+*.pbf
+*.osrm*
+*.geocache*
+geocode_validation_sample.csv

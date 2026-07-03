@@ -1,0 +1,80 @@
+# Small-area Telemedicine Readiness Index (STRI) for Ireland — v0.1
+# Geography: CSO Electoral Divisions 2022 (n=3,420). Upgrade path: Small Areas (Pobal SA scores need licence).
+
+data:
+  saps_ed_csv: data/SAPS_2022_CSOED3270923.csv            # CSO Census 2022 SAPS, ED level
+  pobal_ed_file: data/pobal_hp_ed_2022.csv                # from data.gov.ie/dataset/pobal-hp-deprivation-index-scores-2022 (csv or xlsx)
+  ed_boundaries: data/cso_ed_2022.geojson                 # Tailte Éireann CSO ED 2022 (generalised ok)
+  join_key_saps: GEOGID                                    # resolver also tries GUID / ED_GUID
+  crs_equal_area: "EPSG:2157"                              # Irish Transverse Mercator, for density
+
+# Indicators: candidates = column names tried in order (2022 naming, 2016 fallback).
+# direction: +1 higher raw value -> MORE ready; -1 higher raw value -> LESS ready.
+indicators:
+  connectivity:
+    pct_broadband:
+      candidates_num: [[T15_2_BB]]
+      candidates_den: [[T15_3_T, T15_2_T]]
+      direction: +1
+    pct_no_internet:
+      candidates_num: [[T15_2_NO]]
+      candidates_den: [[T15_3_T, T15_2_T]]
+      direction: -1
+  demographic_capability:            # barriers to independent virtual-care use
+    pct_75plus:
+      age_band_min: 75               # summed from T1_1AGE* columns
+      direction: -1
+    pct_one_person_hh:
+      candidates_num: [[T5_2_1PP, T5_2_1PH, T5_2_1P]]
+      candidates_den: [[T5_2_TP, T5_2_TH, T5_2_T]]
+      direction: -1
+    pct_low_education:               # skills proxy (no Irish digital-skills census measure)
+      candidates_num: [[T10_4_NFT], [T10_4_PT], [T10_4_LST]]   # summed
+      candidates_den: [[T10_4_TT]]
+      direction: -1
+  affordability_deprivation:
+    hp_index_2022:                   # Pobal HP relative score, from pobal file
+      source: pobal
+      direction: +1                  # affluent (+) = more ready
+  remoteness_supply:
+    gp_access:                 # v0.1 proxy; v0.2 = GP 2SFCA/2SVCA
+      source: derived
+      direction: +1
+
+# Need side (mapped separately; NOT part of readiness composite)
+need:
+  pct_bad_health:
+    candidates_num: [[T12_3_B, T12_3_BT], [T12_3_VB, T12_3_VBT]]   # bad + very bad, summed
+    candidates_den: [[T12_3_T, T12_3_TT]]
+  pct_disability:
+    candidates_num: [[T12_1_T, T12_1_TT]]
+    candidates_den: [[T1_1AGETT]]
+  pct_75plus_need:
+    age_band_min: 75
+
+index:
+  winsorize_pct: 1                   # cap extremes at 1st/99th percentile
+  normalisation: minmax              # alternatives run in sensitivity: zscore, rank
+  domain_aggregation: mean
+  composite_aggregation: weighted_mean
+  weights:                           # equal across domains (DERI-style default)
+    connectivity: 0.25
+    demographic_capability: 0.25
+    affordability_deprivation: 0.25
+    remoteness_supply: 0.25
+  pca_weight_variant: true           # JRC-style data-driven alternative
+  monte_carlo:
+    runs: 500
+    dirichlet_alpha: 20              # tightness of weight perturbation
+
+typology:
+  readiness_tertiles: [0.3333, 0.6667]
+  need_tertiles: [0.3333, 0.6667]
+  fragility:
+    min_domain_below: 15             # any domain score < 25/100 = binding constraint (Liebig)
+    ag_gap_above: 12                  # arithmetic minus geometric mean of domains
+  classes:                           # assignment order matters
+    - {name: "Inequality-deepening risk", rule: "readiness==low & need==high", color: "#b2182b"}
+    - {name: "Fragile",                   rule: "readiness==low | readiness==mid", color: "#fdae61"}
+    - {name: "Feasible - fragile",        rule: "readiness==high & fragility_flag", color: "#a6d96a"}
+    - {name: "Feasible",                  rule: "readiness==high", color: "#1a9850"}
