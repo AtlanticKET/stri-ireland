@@ -15,15 +15,15 @@ def classify(df: pd.DataFrame, cfg: dict):
     out["readiness_band"], out["need_band"] = r, n
 
     cls = pd.Series(index=df.index, dtype=object)
-    cls[(r == "low") & (n == "high")] = "Inequality-deepening risk"
-    cls[cls.isna() & r.isin(["low", "mid"])] = "Fragile"
-    cls[cls.isna() & (r == "high") & df["fragility_flag"]] = "Feasible - fragile"
-    cls[cls.isna()] = "Feasible"
+    cls[(r == "low") & (n == "high")] = "Equity-priority"
+    cls[cls.isna() & r.isin(["low", "mid"])] = "Support-dependent"
+    cls[cls.isna() & (r == "high") & df["fragility_flag"]] = "Conditionally ready"
+    cls[cls.isna()] = "Ready"
     out["typology"] = cls
 
     # deprivation-priority overlay: inequality-risk EDs that are also deprived
     if "hp_index_2022" in out:
-        out["priority"] = (cls == "Inequality-deepening risk") & (out["hp_index_2022"] < -10)
+        out["priority"] = (cls == "Equity-priority") & (out["hp_index_2022"] < -10)
     return out
 
 def lisa(gdf, col="stri", alpha=0.05, seed=42):

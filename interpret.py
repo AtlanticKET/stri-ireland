@@ -25,7 +25,7 @@ with open("outputs/INTERPRET.md","w") as f:
     f.write("# STRI interpretation\n\n## Binding constraint (excl. remoteness proxy), % of EDs by class\n")
     f.write((100*pd.crosstab(df["typology"],df["binding"],normalize="index")).round(0).to_markdown()+"\n\n")
     cs = df.groupby("county").agg(n=("stri","size"),mean_stri=("stri","mean"),
-        pct_ineq_risk=("typology",lambda s:100*(s=="Inequality-deepening risk").mean()),
+        pct_ineq_risk=("typology",lambda s:100*(s=="Equity-priority").mean()),
         n_priority=("priority","sum")).round(1).sort_values("pct_ineq_risk",ascending=False)
     f.write("## County league table\n"+cs.to_markdown()+"\n\n")
     cols=["ed_name","county","stri","need","hp_index_2022","binding"]
@@ -34,8 +34,8 @@ with open("outputs/INTERPRET.md","w") as f:
 g = geo.merge(df,on="gid",how="left")
 pal={"connectivity":"#1f78b4","demographic_capability":"#e31a1c","affordability_deprivation":"#6a3d9a"}
 fig,ax=plt.subplots(figsize=(8.5,10)); ax.set_axis_off()
-ax.set_title("Binding constraint per ED (Feasible EDs greyed; remoteness excluded)")
-col=g["binding"].map(pal); col[g["typology"]=="Feasible"]="#d9d9d9"
+ax.set_title("Binding constraint per ED (Ready EDs greyed; remoteness excluded)")
+col=g["binding"].map(pal); col[g["typology"]=="Ready"]="#d9d9d9"
 g.plot(color=col,linewidth=0.05,edgecolor="white",ax=ax)
 ax.legend(handles=[mpatches.Patch(color=v,label=k) for k,v in pal.items()],loc="lower right",fontsize=8)
 fig.savefig("outputs/map_drivers.png",dpi=160,bbox_inches="tight")

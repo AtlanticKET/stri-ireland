@@ -26,14 +26,14 @@ def choropleth(gdf, col, title, path, cmap="RdYlGn", vmin=None, vmax=None):
 
 def typology_map(gdf, cfg, path):
     colors = {c["name"]: c["color"] for c in cfg["typology"]["classes"]}
-    f, ax = _base(gdf, "Virtual care typology — feasible / fragile / inequality-deepening")
+    f, ax = _base(gdf, "Virtual care typology — ready / support-dependent / equity-priority")
     gdf.plot(color=gdf["typology"].map(colors), linewidth=0.1, edgecolor="white", ax=ax)
     if "priority" in gdf and gdf["priority"].any():
         gdf[gdf["priority"]].plot(facecolor="none", edgecolor="black", linewidth=0.7,
                                   ax=ax, label="priority (also deprived)")
     ax.legend(handles=[mpatches.Patch(color=v, label=k) for k, v in colors.items()] +
               [mpatches.Patch(facecolor="none", edgecolor="black",
-                              label="Priority: inequality-risk & HP < -10")],
+                              label="Deprivation-flagged equity-priority & HP < -10")],
               loc="lower right", fontsize=8)
     f.savefig(path, dpi=160, bbox_inches="tight"); plt.close(f)
 

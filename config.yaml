@@ -74,7 +74,7 @@ typology:
     min_domain_below: 15             # any domain score < 25/100 = binding constraint (Liebig)
     ag_gap_above: 12                  # arithmetic minus geometric mean of domains
   classes:                           # assignment order matters
-    - {name: "Inequality-deepening risk", rule: "readiness==low & need==high", color: "#b2182b"}
-    - {name: "Fragile",                   rule: "readiness==low | readiness==mid", color: "#fdae61"}
-    - {name: "Feasible - fragile",        rule: "readiness==high & fragility_flag", color: "#a6d96a"}
-    - {name: "Feasible",                  rule: "readiness==high", color: "#1a9850"}
+    - {name: "Equity-priority", rule: "readiness==low & need==high", color: "#b2182b"}
+    - {name: "Support-dependent",                   rule: "readiness==low | readiness==mid", color: "#fdae61"}
+    - {name: "Conditionally ready",        rule: "readiness==high & fragility_flag", color: "#a6d96a"}
+    - {name: "Ready",                  rule: "readiness==high", color: "#1a9850"}
